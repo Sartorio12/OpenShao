@@ -8,6 +8,7 @@
 #include "menu_renderer.h"
 #include "menu_text.h"
 #include "performance_overlay.h"
+#include "subtitle_overlay.h"
 #include "recomp_input.h"
 #include "survival_session.h"
 #include "mods/languages.h"
@@ -619,6 +620,7 @@ const char* PreviewShader() { return PreviewHlsl; }
 
 void Ui(double fps) {
     performance::Draw(fps);
+    subtitles::DrawOverlay();
     Saved shown;
     {
         std::lock_guard guard(mutex);

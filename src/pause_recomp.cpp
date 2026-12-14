@@ -83,7 +83,7 @@ bool ValueRow(unsigned row) {
     switch(page) {
     case Page::Controls:return row==3 || row==4;
     case Page::Graphics:return row<5;
-    case Page::Interface:return row<2;
+    case Page::Interface:return row<3;
     case Page::Display:case Page::EnhancedCamera:return row<3;
     case Page::Enhancements:return row<3;
     case Page::Audio:return row==0;
@@ -185,7 +185,7 @@ unsigned RowCount() {
     case Page::Controller:case Page::Keyboard:case Page::KeyboardAlternate:return BindingRows();
     case Page::Mouse:return MouseRows();
     case Page::Graphics:return 5;
-    case Page::Interface:return 2;
+    case Page::Interface:return 3;
     case Page::EnhancedCamera:return 3;
     case Page::Audio:return 1;
     case Page::DisplayConfirm:return 2;
@@ -232,6 +232,7 @@ std::string RowText(unsigned row) {
     case Page::Interface:
         if(row==0)return pair(Local("settings.fps"),on(s.show_fps));
         if(row==1)return pair(Local("settings.notifications"),on(s.screenshot_notifications));
+        if(row==2)return pair(Local("settings.subtitles"),on(s.subtitles));
         break;
     case Page::Display:
         switch(row) {
@@ -350,6 +351,7 @@ bool Adjust(unsigned row,int direction) {
     case Page::Interface:
         if(row==0)next.show_fps=!next.show_fps;
         if(row==1)next.screenshot_notifications=!next.screenshot_notifications;
+        if(row==2)next.subtitles=!next.subtitles;
         break;
     case Page::Display: {
         if(row==0)Cycle(next.display_mode,std::array<std::string,3>{"fullscreen","borderless","windowed"},step);

@@ -426,7 +426,7 @@ void Draw(X86Context& ctx) {
         else if(selection==2)message="settings.cinematic_bars_hint";
         else if(selection==3)message="settings.enhanced_camera_hint";
     } else if(!exit_prompt && page==Page::Interface && message.empty()) {
-        message=selection==0?"settings.fps_hint":"settings.notifications_hint";
+        message=selection==0?"settings.fps_hint":selection==1?"settings.notifications_hint":"settings.subtitles_hint";
     }
     if(!message.empty())menu::NativeLabel(ctx,55,453,Translate(message),.72f,254,false,true,550);
 }

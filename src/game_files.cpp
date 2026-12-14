@@ -7,6 +7,7 @@
 #include "launcher.h"
 #include "restart.h"
 #include "language_pack.h"
+#include "subtitles.h"
 #include "mods/manager.h"
 #include "mods/languages.h"
 #include "mods/runtime.h"
@@ -40,7 +41,7 @@ std::filesystem::path OriginalPath(const std::filesystem::path& root,std::string
 }
 bool MountLanguage(const openshao::setup::Source& source,const app::GameFiles& game,std::string& error) {
     using namespace openshao;
-    language::Disable();mods::StageRoutines({});
+    language::Disable();subtitles::Clear();mods::StageRoutines({});
     try {
         const auto selected=options.restart_preflight?options.restart_language:options.validate_language_pack?std::string("pt-BR"):launcher::Current().language;
         auto settings=launcher::Current();settings.language=selected;
@@ -115,6 +116,29 @@ bool MountLanguage(const openshao::setup::Source& source,const app::GameFiles& g
         const bool mounted=language::MountPacks(packs,game.xbe,read,size,credits,error);
         if(!mounted)return false;
         if(options.validate_language_pack&&!language::ValidateMovies(error))return false;
+        std::filesystem::path subtitle_file;
+        for(const auto& pack:packs) {
+            if(!pack.text)continue;
+            const auto candidate=pack.directory/"subtitles"/"subtitles.json";
+            if(std::filesystem::is_regular_file(candidate) && !std::filesystem::is_symlink(candidate))
+                subtitle_file=candidate;
+        }
+        if(!subtitle_file.empty()) {
+            std::string sub_error;
+            if(!subtitles::LoadFile(subtitle_file,sub_error))throw std::runtime_error("Invalid subtitles file: "+sub_error);
+            const subtitles::ArchiveSize sub_size=[&](std::string_view name)->uint64_t {
+                const auto overlay=language::OverlayFile({std::string(name)});
+                return overlay?overlay->Size():size(name);
+            };
+            const subtitles::ArchiveRead sub_read=[&](std::string_view name,uint64_t at,std::span<uint8_t> bytes)->bool {
+                if(const auto overlay=language::OverlayFile({std::string(name)})) {
+                    size_t got=0;return overlay->Read(at,bytes,got) && got==bytes.size();
+                }
+                return read(name,at,bytes);
+            };
+            const size_t indexed=subtitles::IndexArchives(sub_read,sub_size);
+            LOGR("Subtitles ready: file=%s voices_indexed=%zu",files::Utf8(subtitle_file.filename()).c_str(),indexed);
+        }
         mods::StageRoutines(std::move(scripts));
         const auto& stats=language::Statistics();
         LOGR("Language resources: text=%s voices=%s",selected.c_str(),voices.c_str());

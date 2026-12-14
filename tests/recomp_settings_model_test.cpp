@@ -160,14 +160,17 @@ int main() {
         model.Discard();check(model.Draft()==original,"Discard must restore the opening frame rate");
     }
     model.Discard();model.Enter(5);
-    check(model.CurrentPage()==Page::Interface && model.Title()=="recomp.interface" && model.Rows().size()==2 &&
+    check(model.CurrentPage()==Page::Interface && model.Title()=="recomp.interface" && model.Rows().size()==3 &&
           model.Rows()[0].key=="settings.fps" && model.Rows()[0].value=="value.off" &&
-          model.Rows()[1].key=="settings.notifications" && model.Rows()[1].value=="value.on","Interface must hold Show FPS and photo notifications");
-    model.Change(0,1);model.Change(1,1);
+          model.Rows()[1].key=="settings.notifications" && model.Rows()[1].value=="value.on" &&
+          model.Rows()[2].key=="settings.subtitles" && model.Rows()[2].value=="value.on","Interface must hold Show FPS, photo notifications and subtitles");
+    model.Change(0,1);model.Change(1,1);model.Change(2,1);
     {
         const auto persisted=openshao::launcher::Merge({},model.Draft());
         check(persisted["show_fps"].value_or(false) && !persisted["screenshot_notifications"].value_or(true) &&
-              !openshao::launcher::Read(persisted).screenshot_notifications,"Interface choices must be saved and read back");
+              !persisted["subtitles"].value_or(true) &&
+              !openshao::launcher::Read(persisted).screenshot_notifications &&
+              !openshao::launcher::Read(persisted).subtitles,"Interface choices must be saved and read back");
     }
     model.Back();check(model.CurrentPage()==Page::Home,"Back from Interface must return Home");
     model.Discard();

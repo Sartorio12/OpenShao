@@ -80,7 +80,8 @@ std::vector<Row> Model::Rows()const {
         add("settings.camera_smoothing",Toggle(s.smooth_camera_framing));break;
     case Page::Interface:
         add("settings.fps",Toggle(s.show_fps));
-        add("settings.notifications",Toggle(s.screenshot_notifications));break;
+        add("settings.notifications",Toggle(s.screenshot_notifications));
+        add("settings.subtitles",Toggle(s.subtitles));break;
     }
     return rows;
 }
@@ -174,6 +175,7 @@ void Model::Change(size_t row,int direction) {
     case Page::Interface:
         if(row==0)s.show_fps=!s.show_fps;
         if(row==1)s.screenshot_notifications=!s.screenshot_notifications;
+        if(row==2)s.subtitles=!s.subtitles;
         break;
     default:break;
     }

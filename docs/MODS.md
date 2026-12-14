@@ -62,6 +62,7 @@ Put finished files in `mods/<id>/pack/`:
 | `audio/movies/<name>.adx` and `.aix` | Replace both audio representations of a movie |
 | `fonts/small.xpr`, `fonts/large.xpr` | Replace the embedded fonts |
 | `files/<game path>` | Replace a directly read game file |
+| `subtitles/subtitles.json` | Supply UTF-8 dialogue and movie subtitles for the overlay |
 | `scripts/*.lua` | Supply routine callbacks listed in `routines` |
 | `README.txt`, `CREDITS.md` | Instructions and attribution |
 

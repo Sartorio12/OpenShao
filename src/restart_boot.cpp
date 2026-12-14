@@ -1,4 +1,5 @@
 #include "restart.h"
+#include "subtitles_hook.h"
 #include "kernel/kernel.h"
 #include <atomic>
 #include <cstring>
@@ -24,7 +25,11 @@ X86_FUNC(sub_00128DE0) {
         LOGR("Language restart: skipped startup movie %s",name.c_str());
         // The retail movie wrapper treats four as normal end-of-playback. Its caller cleans the arguments.
         kernel::Return(ctx,4,0);
-    } else __imp__sub_00128DE0(ctx,base);
+    } else {
+        openshao::subtitles::NotifyBeginMovie(name);
+        __imp__sub_00128DE0(ctx,base);
+        openshao::subtitles::NotifyEndMovie();
+    }
     if(startup) {
         // Give the logo the saved brightness, as Press START does. A language restart skips the movies but
         // still shows the loading screen before the profile loads, so it gets the preference too.

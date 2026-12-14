@@ -128,10 +128,11 @@ int main(){
     Open();Choose(1);change(2);assert(settings.vsync==false && saves==13);
     Back();Choose(3);assert(RowCount()==1 && RowText(1).empty());
     assert(Adjust(0,-1) && settings.master_volume==90 && saves==14);
-    Back();Choose(4);assert(CurrentPage()==Page::Interface && RowCount()==2 && RowText(0).find("FPS")!=std::string::npos);
+    Back();Choose(4);assert(CurrentPage()==Page::Interface && RowCount()==3 && RowText(0).find("FPS")!=std::string::npos);
     change(0);assert(settings.show_fps && saves==15);
     change(1);assert(!settings.screenshot_notifications && saves==16 && RowText(1).find("< ")!=std::string::npos);
-    assert(!CanChoose(0) && !CanChoose(1) && RowText(2).empty());
+    change(2);assert(!settings.subtitles && saves==17 && RowText(2).find("< ")!=std::string::npos);
+    assert(!CanChoose(0) && !CanChoose(1) && !CanChoose(2) && RowText(3).empty());
     Back();assert(Back());
     Open();Choose(1);
     assert(RowText(4).find("60 FPS")!=std::string::npos);

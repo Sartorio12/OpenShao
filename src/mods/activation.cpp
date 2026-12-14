@@ -43,7 +43,7 @@ Claims Resources(const Manifest& mod) {
         } else if(path.starts_with("audio/movies/")) {
             const auto dot=path.find_last_of('.');
             claims.resources.insert("file:front/movies/"+path.substr(13,dot-13)+".sfd");
-        } else if(path.starts_with("fonts/")) claims.resources.insert(path);
+        } else if(path.starts_with("fonts/") || path.starts_with("subtitles/")) claims.resources.insert(path);
     };
     for(const auto& f:mod.files)add(f.path);
     for(const auto& p:mod.patches)add(p.path);

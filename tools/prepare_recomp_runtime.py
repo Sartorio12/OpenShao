@@ -161,7 +161,7 @@ def main():
         '    std::string error;\n    if (!openshao::launcher::Persist(Table(), error)) LOGE("Cannot save settings: %s", error.c_str());')
     (args.out / "settings.cpp").write_text(settings, encoding="utf-8")
     files = (args.sdk / "runtime/kernel/files.cpp").read_text(encoding="utf-8")
-    files = '#ifdef _WIN32\n#ifndef NOMINMAX\n#define NOMINMAX\n#endif\n#include <windows.h>\n#undef CreateSymbolicLink\n#endif\n#include "save_storage.h"\n#include "runtime_paths.h"\n#include "language_pack.h"\n#include <cerrno>\n' + files
+    files = '#ifdef _WIN32\n#ifndef NOMINMAX\n#define NOMINMAX\n#endif\n#include <windows.h>\n#undef CreateSymbolicLink\n#endif\n#include "save_storage.h"\n#include "runtime_paths.h"\n#include "language_pack.h"\n#include "subtitles_hook.h"\n#include <cerrno>\n' + files
     for partition in ("X", "Y", "Z"):
         files = replace_once(files, f'= d / "{partition}";', f'= openshao::paths::Cache() / "xbox/{partition}";')
     files = replace_once(files, '    bool delete_on_close = false;', '    bool delete_on_close = false;\n    bool backed_up = false;')
@@ -352,6 +352,14 @@ uint32_t OpenOnDisc(''')
             if (!f->virtual_file->Read(pos + n, std::span<uint8_t>(static_cast<uint8_t*>(HostPtr(at)), chunk), done))
                 return Finish(*f, openshao::storage::kIoError, n, event, apc, apc_ctx, iosb);
         } else done = f->entry ?''')
+    files = replace_once(files, '    f->pos = pos + n;',
+        '    f->pos = pos + n;\n'
+        '    if (!write && n > 0 && f->xbox.size() >= 12) {\n'
+        '        const auto tail = f->xbox.substr(f->xbox.size() - 12);\n'
+        '        char lower[13]{}; for (size_t i = 0; i < 12; ++i) lower[i] = (tail[i] >= \'A\' && tail[i] <= \'Z\') ? char(tail[i] + 32) : tail[i];\n'
+        '        if (std::string_view(lower, 11) == "gamedata.wa" && lower[11] >= \'d\' && lower[11] <= \'k\')\n'
+        '            openshao::subtitles::NotifyArchiveRead(unsigned(lower[11] - \'d\'), pos, n);\n'
+        '    }')
     files = replace_once(files, 'uint64_t size = f->dir ? 0 : f->entry ?',
         'uint64_t size = f->dir ? 0 : f->virtual_file ? f->virtual_file->Size() : f->entry ?')
     files = replace_once(files, 'uint64_t t = f->entry ?', 'uint64_t t = f->virtual_file ? 0 : f->entry ?')
